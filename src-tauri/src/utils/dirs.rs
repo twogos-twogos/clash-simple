@@ -24,10 +24,62 @@ pub static PROFILE_YAML: &str = "profiles.yaml";
 /// Marks that the one-shot raise of too-short auto-update intervals has already run.
 pub static UPDATE_INTERVAL_MIGRATED: &str = ".update-interval-migrated";
 
-/// Uses the same platform data resolver as Tauri, including before its handle exists.
+/// The system-wide data dir used by installed builds and earlier versions.
+fn system_home_dir() -> Option<PathBuf> {
+    ::dirs::data_dir().map(|root| root.join(APP_ID))
+}
+
+/// Portable mode: keep everything in a `data` folder beside the exe when that folder is writable.
+/// Installed builds (Program Files is not writable) fall back to the system data dir.
+fn portable_home_dir() -> Option<PathBuf> {
+    let exe_dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
+    let data = exe_dir.join("data");
+    let fresh = !data.exists();
+    fs::create_dir_all(&data).ok()?;
+    let probe = data.join(".write-test");
+    fs::write(&probe, b"ok").ok()?;
+    let _ = fs::remove_file(&probe);
+    if fresh && let Some(old) = system_home_dir() && old.is_dir() {
+        // Bring over subscriptions and settings from an earlier, non-portable run.
+        for name in ["profiles", "icons", "profiles.yaml", "verge.yaml", "config.yaml", "dns_config.yaml"] {
+            let from = old.join(name);
+            let to = data.join(name);
+            if from.is_dir() {
+                let _ = copy_dir_all(&from, &to);
+            } else if from.is_file() {
+                let _ = fs::copy(&from, &to);
+            }
+        }
+    }
+    Some(data)
+}
+
+fn copy_dir_all(src: &Path, dst: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let target = dst.join(&name);
+        if entry.file_type()?.is_dir() {
+            copy_dir_all(&entry.path(), &target)?;
+        } else if !target.exists() {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}
+
+static HOME_DIR: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+
+/// True when data lives beside the exe instead of the system data dir.
+pub fn is_portable() -> bool {
+    app_home_dir().ok() != system_home_dir()
+}
+
 pub fn app_home_dir() -> Result<PathBuf> {
-    ::dirs::data_dir()
-        .map(|root| root.join(APP_ID))
+    HOME_DIR
+        .get_or_init(|| portable_home_dir().or_else(system_home_dir))
+        .clone()
         .ok_or_else(|| anyhow::anyhow!("Failed to get the app home directory"))
 }
 

@@ -99,6 +99,13 @@ pub async fn build_new_window() -> Result<WebviewWindow, String> {
         builder = builder.theme(Some(theme));
     }
 
+    // Portable builds keep the webview's storage (site rules etc.) beside the exe too.
+    if crate::utils::dirs::is_portable()
+        && let Ok(home) = crate::utils::dirs::app_home_dir()
+    {
+        builder = builder.data_directory(home.join("webview"));
+    }
+
     builder = builder.background_color(background_color);
 
     match builder.build() {

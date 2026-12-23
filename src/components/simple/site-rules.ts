@@ -35,6 +35,34 @@ export const storeSiteRules = (rules: SiteRules) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(rules))
 }
 
+export const hasStoredSiteRules = () => localStorage.getItem(STORAGE_KEY) !== null
+
+/**
+ * 本地没有保存的列表时（比如换了数据目录），从当前订阅的规则增强文件里恢复。
+ */
+export const recoverSiteRules = async (): Promise<SiteRules | null> => {
+  const profiles = await getProfiles()
+  const current = profiles.items?.find((p) => p?.uid === profiles.current)
+  const rulesUid = current?.option?.rules
+  if (!rulesUid) return null
+  const raw = await readProfileFile(rulesUid).catch(() => '')
+  const parsed = (parseYamlSafe(raw ?? '') ?? {}) as SeqConfig
+  const rules: SiteRules = { proxy: [], direct: [] }
+  const managed: string[] = []
+  for (const r of parsed.prepend ?? []) {
+    if (typeof r !== 'string') continue
+    const m = /^DOMAIN-SUFFIX,([^,]+),([^,]+)$/u.exec(r)
+    if (!m) continue
+    managed.push(r)
+    if (m[2] === 'DIRECT') rules.direct.push(m[1])
+    else rules.proxy.push(m[1])
+  }
+  if (!managed.length) return null
+  storeSiteRules(rules)
+  localStorage.setItem(MANAGED_KEY, JSON.stringify(managed))
+  return rules
+}
+
 const loadManaged = (): string[] => {
   try {
     const raw = localStorage.getItem(MANAGED_KEY)

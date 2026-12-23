@@ -21,6 +21,8 @@ import { showNotice } from '@/services/notice-service'
 
 import {
   applySiteRules,
+  hasStoredSiteRules,
+  recoverSiteRules,
   loadSiteRules,
   normalizeDomain,
   type SiteRules,
@@ -40,6 +42,13 @@ export const SiteRulesCard = () => {
   const [input, setInput] = useState('')
   const { profiles } = useProfiles()
   const lastProfileRef = useRef<string | null | undefined>(undefined)
+
+  useEffect(() => {
+    if (hasStoredSiteRules()) return
+    recoverSiteRules()
+      .then((r) => r && setRules(r))
+      .catch(console.error)
+  }, [])
 
   // 切换订阅后，把用户规则重新写入新订阅
   const currentUid = profiles?.current
