@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   CARGO_INCREMENTAL: 0
@@ -52,3 +52,15 @@ jobs:
           name: clash-simple-windows-x64
           path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
           if-no-files-found: error
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: simple-v0.1.${{ github.run_number }}
+          name: Clash Simple 0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          body: |
+            简洁版 Clash 客户端（基于 Clash Verge Rev），Windows x64 安装包。
+            首页：连接开关、代理模式、订阅导入、节点选择、网站分流。
+          files: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
