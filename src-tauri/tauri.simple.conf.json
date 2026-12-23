@@ -1,5 +1,10 @@
 {
+  "productName": "Clash Simple",
+  "identifier": "io.github.twogos.clash-simple",
   "bundle": {
-    "createUpdaterArtifacts": false
+    "createUpdaterArtifacts": false,
+    "publisher": "Clash Simple",
+    "shortDescription": "Clash Simple",
+    "longDescription": "Clash Simple (based on Clash Verge Rev)"
   }
 }
