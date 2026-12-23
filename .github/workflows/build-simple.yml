@@ -1,0 +1,54 @@
+name: Build Simple (Windows)
+
+on:
+  push:
+    branches: [simple-ui]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: short
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+          cache: 'pnpm'
+
+      - name: Install
+        run: |
+          pnpm i
+          pnpm run prebuild x86_64-pc-windows-msvc
+
+      - name: Tauri build
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+        run: pnpm tauri build --target x86_64-pc-windows-msvc -b nsis --config src-tauri/tauri.simple.conf.json
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: clash-simple-windows-x64
+          path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          if-no-files-found: error
