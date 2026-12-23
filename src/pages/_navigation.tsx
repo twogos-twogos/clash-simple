@@ -42,15 +42,15 @@ export const navItems: NavigationItem[] = [
     icon: [<HomeOutlinedIcon key="mui" />, <HomeSvg key="svg" />],
     Component: SimplePage,
   },
+]
+
+/** 原版的高级页面：保留路由，但不在侧边栏显示 */
+export const hiddenNavItems: NavigationItem[] = [
   {
     ...navigationItems.settings,
     icon: [<SettingsOutlinedIcon key="mui" />, <SettingsSvg key="svg" />],
     Component: SettingPage,
   },
-]
-
-/** 原版的高级页面：保留路由，但不在侧边栏显示 */
-export const hiddenNavItems: NavigationItem[] = [
   {
     ...navigationItems.home,
     path: '/advanced',

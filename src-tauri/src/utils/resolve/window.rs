@@ -77,7 +77,7 @@ pub async fn build_new_window() -> Result<WebviewWindow, String> {
     let initial_script = build_window_initial_script(initial_theme_mode, DARK_BACKGROUND_HEX, LIGHT_BACKGROUND_HEX);
 
     let mut builder = tauri::WebviewWindowBuilder::new(app_handle, "main", tauri::WebviewUrl::App(start_page.into()))
-        .title("Clash Verge")
+        .title("Clash Xgame")
         .center()
         .decorations(DEFAULT_DECORATIONS)
         .fullscreen(false)

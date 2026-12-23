@@ -1,10 +1,10 @@
 {
-  "productName": "Clash Simple",
+  "productName": "Clash Xgame",
   "identifier": "io.github.twogos.clash-simple",
   "bundle": {
     "createUpdaterArtifacts": false,
-    "publisher": "Clash Simple",
-    "shortDescription": "Clash Simple",
-    "longDescription": "Clash Simple (based on Clash Verge Rev)"
+    "publisher": "Clash Xgame",
+    "shortDescription": "Clash Xgame",
+    "longDescription": "Clash Xgame (based on Clash Verge Rev)"
   }
 }
