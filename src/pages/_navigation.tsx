@@ -25,6 +25,7 @@ import ProfilePage from './profiles'
 import ProxyPage from './proxies'
 import RulesPage from './rules'
 import SettingPage from './settings'
+import SimplePage from './simple'
 import UnlockPage from './unlock'
 
 type NavigationItem = {
@@ -34,9 +35,25 @@ type NavigationItem = {
   Component: ComponentType
 }
 
+/** 侧边栏只显示的页面（简洁版） */
 export const navItems: NavigationItem[] = [
   {
     ...navigationItems.home,
+    icon: [<HomeOutlinedIcon key="mui" />, <HomeSvg key="svg" />],
+    Component: SimplePage,
+  },
+  {
+    ...navigationItems.settings,
+    icon: [<SettingsOutlinedIcon key="mui" />, <SettingsSvg key="svg" />],
+    Component: SettingPage,
+  },
+]
+
+/** 原版的高级页面：保留路由，但不在侧边栏显示 */
+export const hiddenNavItems: NavigationItem[] = [
+  {
+    ...navigationItems.home,
+    path: '/advanced',
     icon: [<HomeOutlinedIcon key="mui" />, <HomeSvg key="svg" />],
     Component: HomePage,
   },
@@ -69,10 +86,5 @@ export const navItems: NavigationItem[] = [
     ...navigationItems.unlock,
     icon: [<LockOpenOutlinedIcon key="mui" />, <UnlockSvg key="svg" />],
     Component: UnlockPage,
-  },
-  {
-    ...navigationItems.settings,
-    icon: [<SettingsOutlinedIcon key="mui" />, <SettingsSvg key="svg" />],
-    Component: SettingPage,
   },
 ]
