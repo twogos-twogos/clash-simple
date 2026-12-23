@@ -46,6 +46,18 @@ jobs:
           NODE_OPTIONS: '--max_old_space_size=4096'
         run: pnpm tauri build --target x86_64-pc-windows-msvc -b nsis --config src-tauri/tauri.simple.conf.json
 
+      - name: Make portable zip
+        shell: pwsh
+        run: |
+          $rel = "target/x86_64-pc-windows-msvc/release"
+          $out = "portable/Clash Xgame"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Copy-Item "$rel/clash-verge.exe" "$out/Clash Xgame.exe"
+          Copy-Item "$rel/verge-mihomo*.exe" $out
+          Copy-Item -Recurse "$rel/resources" "$out/resources"
+          Get-ChildItem -Recurse $out | Select-Object FullName, Length
+          Compress-Archive -Path $out -DestinationPath "portable/Clash.Xgame_x64_portable.zip" -Force
+
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
@@ -61,6 +73,8 @@ jobs:
           target_commitish: ${{ github.sha }}
           prerelease: true
           body: |
-            Clash Xgame 简洁版客户端（基于 Clash Verge Rev），Windows x64 安装包。
+            Clash Xgame 简洁版客户端（基于 Clash Verge Rev），Windows x64。exe 为安装包；zip 为免安装版，解压后运行 Clash Xgame.exe。
             首页：连接开关、代理模式、订阅导入、节点选择、网站分流。
-          files: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          files: |
+            target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            portable/*.zip
